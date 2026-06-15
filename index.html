@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rootwork — Family Heritage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e1f18;
+    --ink-2:#14241d;
+    --panel:#17281f;
+    --panel-2:#1d3328;
+    --gold:#c9a24b;
+    --gold-lt:#e6c878;
+    --branch:#b88a3e;
+    --parch:#ece3d0;
+    --muted:#9aa89f;
+    --line:#2a3f33;
+    --r:14px;
+    --display:"Fraunces",Georgia,serif;
+    --body:"Inter",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:var(--body);
+    color:var(--parch);
+    background:
+      radial-gradient(1200px 700px at 50% -10%, #1a3326 0%, transparent 60%),
+      radial-gradient(900px 600px at 90% 110%, #122a1f 0%, transparent 55%),
+      var(--ink);
+    overflow:hidden;
+  }
+  button{font-family:inherit;cursor:pointer}
+  ::selection{background:var(--gold);color:var(--ink)}
+
+  /* ---------- ACCESS GATE ---------- */
+  #gate{
+    position:fixed;inset:0;display:grid;place-items:center;z-index:50;
+    background:radial-gradient(900px 600px at 50% 30%, #16291f, var(--ink));
+  }
+  .gate-card{
+    width:min(420px,90vw);background:linear-gradient(180deg,var(--panel),var(--ink-2));
+    border:1px solid var(--line);border-radius:20px;padding:38px 34px;
+    box-shadow:0 30px 80px rgba(0,0,0,.55);text-align:center;
+  }
+  .seal{width:62px;height:62px;margin:0 auto 18px;display:block}
+  .gate-card h1{font-family:var(--display);font-weight:600;font-size:30px;margin:0 0 4px;letter-spacing:.3px}
+  .gate-card .sub{color:var(--muted);font-size:14px;margin:0 0 26px}
+  .field{text-align:left;margin-bottom:18px}
+  .field label{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;font-family:var(--mono)}
+  .field input{
+    width:100%;padding:13px 14px;background:#0c1812;border:1px solid var(--line);
+    border-radius:11px;color:var(--parch);font-size:15px;outline:none;font-family:var(--mono);
+    letter-spacing:.18em;text-transform:uppercase;
+  }
+  .field input:focus{border-color:var(--gold)}
+  .btn{
+    width:100%;padding:13px;border:none;border-radius:11px;font-weight:600;font-size:15px;
+    background:linear-gradient(180deg,var(--gold-lt),var(--gold));color:#231a07;
+    box-shadow:0 8px 24px rgba(201,162,75,.25);transition:transform .12s ease;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .gate-hint{margin-top:16px;font-size:12px;color:var(--muted)}
+  .gate-hint code{background:#0c1812;padding:2px 7px;border-radius:6px;color:var(--gold-lt);font-family:var(--mono)}
+
+  /* ---------- APP SHELL ---------- */
+  #app{display:none;flex-direction:column;height:100%}
+  header{
+    display:flex;align-items:center;gap:18px;padding:14px 22px;
+    border-bottom:1px solid var(--line);background:rgba(14,31,24,.85);backdrop-filter:blur(8px);
+    flex:0 0 auto;z-index:20;
+  }
+  .brand{display:flex;align-items:center;gap:11px}
+  .brand svg{width:30px;height:30px}
+  .brand b{font-family:var(--display);font-weight:600;font-size:20px;letter-spacing:.3px}
+  .brand span{color:var(--muted);font-size:12px;font-family:var(--mono);margin-left:2px}
+  nav{display:flex;gap:4px;margin-left:8px}
+  .tab{
+    background:none;border:none;color:var(--muted);padding:9px 16px;border-radius:9px;
+    font-size:14px;font-weight:500;display:flex;align-items:center;gap:7px;transition:.15s;
+  }
+  .tab:hover{color:var(--parch);background:var(--panel)}
+  .tab.active{color:var(--gold-lt);background:var(--panel-2)}
+  .tab .dot{width:7px;height:7px;border-radius:50%;background:#5ec27e;box-shadow:0 0 8px #5ec27e}
+  .spacer{flex:1}
+  .who{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+  .who .av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#7a5e2a,#c9a24b);display:grid;place-items:center;color:#1a1305;font-weight:600;font-size:12px}
+  .ghost{background:none;border:1px solid var(--line);color:var(--muted);padding:7px 12px;border-radius:9px;font-size:13px}
+  .ghost:hover{color:var(--parch);border-color:var(--gold)}
+
+  main{flex:1;position:relative;overflow:hidden}
+  .view{position:absolute;inset:0;display:none}
+  .view.active{display:block}
+
+  /* ---------- TREE ---------- */
+  #view-tree{overflow:auto}
+  .tree-wrap{min-width:1200px;height:100%;display:grid;place-items:center;padding:18px}
+  .canvas{position:relative;width:100%;max-width:1320px;aspect-ratio:1500/1000}
+  .canvas svg.lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .node{
+    position:absolute;transform:translate(-50%,-50%) scale(.4);opacity:0;
+    width:6.4%;aspect-ratio:1;border:none;background:none;padding:0;
+    animation:pop .6s cubic-bezier(.2,.9,.3,1.3) forwards;
+  }
+  @keyframes pop{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+  .node .ring{
+    width:100%;height:100%;border-radius:50%;overflow:hidden;position:relative;
+    border:3px solid var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 0 6px rgba(201,162,75,.08);
+    background:linear-gradient(135deg,#26402f,#16271d);transition:transform .18s, box-shadow .18s;
+  }
+  .node:hover .ring{transform:scale(1.07);box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 0 7px rgba(230,200,120,.18)}
+  .node:focus-visible{outline:none}
+  .node:focus-visible .ring{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--gold-lt)}
+  .node .ring img{width:100%;height:100%;object-fit:cover}
+  .node .ini{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:clamp(16px,2.3vw,26px);font-weight:600;color:var(--gold-lt)}
+  .node .name{
+    position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);
+    white-space:nowrap;font-size:12.5px;font-weight:600;color:var(--parch);text-align:center;line-height:1.1;
+  }
+  .node .name small{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);font-weight:400;margin-top:1px}
+  .sway{transform-origin:50% 96%;animation:sway 7s ease-in-out infinite}
+  @keyframes sway{0%,100%{transform:rotate(-.5deg)}50%{transform:rotate(.5deg)}}
+  .leaf{animation:drift 9s ease-in-out infinite}
+  @keyframes drift{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(6deg)}}
+
+  /* bio drawer */
+  #bio{
+    position:absolute;top:0;right:0;height:100%;width:min(380px,86vw);
+    background:linear-gradient(180deg,var(--panel),var(--ink-2));border-left:1px solid var(--line);
+    transform:translateX(102%);transition:transform .32s cubic-bezier(.3,.8,.3,1);
+    z-index:15;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.4);
+  }
+  #bio.open{transform:translateX(0)}
+  .bio-hd{height:150px;background:linear-gradient(135deg,#21372a,#16271d);position:relative;flex:0 0 auto}
+  .bio-close{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.3);border:none;color:var(--parch);width:32px;height:32px;border-radius:50%;font-size:18px}
+  .bio-av{
+    position:absolute;left:24px;bottom:-38px;width:96px;height:96px;border-radius:50%;
+    border:4px solid var(--gold);overflow:hidden;background:#16271d;box-shadow:0 12px 30px rgba(0,0,0,.5);
+  }
+  .bio-av img{width:100%;height:100%;object-fit:cover}
+  .bio-av .ini{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:34px;color:var(--gold-lt)}
+  .bio-body{padding:54px 24px 24px;overflow:auto}
+  .bio-body h2{font-family:var(--display);font-weight:600;font-size:24px;margin:0 0 2px}
+  .bio-dates{font-family:var(--mono);font-size:12px;color:var(--gold);letter-spacing:.05em;margin-bottom:18px}
+  .bio-rel{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .chip{font-size:11px;background:var(--panel-2);border:1px solid var(--line);color:var(--muted);padding:4px 10px;border-radius:20px;font-family:var(--mono)}
+  .bio-body p{font-size:14px;line-height:1.65;color:#cdd6cd;margin:0 0 18px}
+  .upload{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--gold-lt);background:var(--panel-2);border:1px dashed var(--branch);padding:11px 14px;border-radius:11px;width:100%;justify-content:center}
+  .upload:hover{border-style:solid}
+
+  /* ---------- BOARD ---------- */
+  .pane{height:100%;overflow:auto;padding:26px;display:flex;justify-content:center}
+  .col{width:100%;max-width:680px}
+  .pane h2{font-family:var(--display);font-weight:600;font-size:26px;margin:0 0 4px}
+  .pane .lead{color:var(--muted);font-size:14px;margin:0 0 22px}
+  .composer{display:flex;gap:12px;margin-bottom:22px}
+  .composer .av{flex:0 0 auto}
+  .composer .grow{flex:1;display:flex;flex-direction:column;gap:9px}
+  .composer textarea{
+    width:100%;min-height:56px;resize:vertical;background:#0c1812;border:1px solid var(--line);
+    border-radius:12px;color:var(--parch);padding:12px 14px;font-family:inherit;font-size:14px;outline:none;
+  }
+  .composer textarea:focus{border-color:var(--gold)}
+  .composer .row{display:flex;justify-content:flex-end}
+  .send{background:linear-gradient(180deg,var(--gold-lt),var(--gold));color:#231a07;border:none;padding:9px 18px;border-radius:10px;font-weight:600;font-size:13px}
+  .post{display:flex;gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+  .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;color:#1a1305;flex:0 0 auto}
+  .post .body{flex:1}
+  .post .meta{display:flex;align-items:baseline;gap:9px;margin-bottom:3px}
+  .post .meta b{font-size:14px}
+  .post .meta time{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .post .txt{font-size:14px;line-height:1.55;color:#cdd6cd}
+
+  /* ---------- MESSAGES ---------- */
+  .dm{display:flex;height:100%}
+  .dm-list{width:260px;border-right:1px solid var(--line);overflow:auto;flex:0 0 auto;background:rgba(0,0,0,.12)}
+  .dm-list h3{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);padding:18px 18px 8px;margin:0}
+  .dm-item{display:flex;align-items:center;gap:11px;padding:11px 16px;border:none;background:none;width:100%;text-align:left;color:var(--parch);border-left:3px solid transparent}
+  .dm-item:hover{background:var(--panel)}
+  .dm-item.active{background:var(--panel-2);border-left-color:var(--gold)}
+  .dm-item b{font-size:14px;font-weight:500}
+  .dm-item small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+  .dm-main{flex:1;display:flex;flex-direction:column}
+  .dm-hd{padding:15px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px;flex:0 0 auto}
+  .dm-hd b{font-size:15px}
+  .dm-thread{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:12px}
+  .bub{max-width:72%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.45}
+  .bub.them{align-self:flex-start;background:var(--panel-2);border-bottom-left-radius:5px}
+  .bub.me{align-self:flex-end;background:linear-gradient(180deg,var(--gold-lt),var(--gold));color:#231a07;border-bottom-right-radius:5px}
+  .dm-compose{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:10px;flex:0 0 auto}
+  .dm-compose input{flex:1;background:#0c1812;border:1px solid var(--line);border-radius:22px;padding:11px 16px;color:var(--parch);font-size:14px;outline:none;font-family:inherit}
+  .dm-compose input:focus{border-color:var(--gold)}
+
+  @media(max-width:640px){
+    nav .lbl{display:none}
+    .who span{display:none}
+    .dm-list{width:74px}
+    .dm-item b,.dm-item small,.dm-list h3{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ACCESS GATE -->
+<div id="gate">
+  <div class="gate-card">
+    <svg class="seal" viewBox="0 0 64 64" fill="none">
+      <circle cx="32" cy="32" r="30" stroke="#c9a24b" stroke-width="1.5" opacity=".5"/>
+      <path d="M32 50c0-9-7-12-7-20a7 7 0 0114 0c0 8-7 11-7 20z" fill="#e6c878"/>
+      <path d="M32 30c-4-2-8 0-10-4M32 34c4-2 8 0 10-4" stroke="#c9a24b" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="32" cy="52" r="2.5" fill="#c9a24b"/>
+    </svg>
+    <h1>Rootwork</h1>
+    <p class="sub">Your family's living tree</p>
+    <div class="field">
+      <label for="code">Family access code</label>
+      <input id="code" placeholder="hale-2024" autocomplete="off" />
+    </div>
+    <button class="btn" onclick="enter()">Open the tree</button>
+    <p class="gate-hint">Demo — any code works. Try <code>hale-2024</code></p>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 32 32" fill="none"><path d="M16 28V14" stroke="#c9a24b" stroke-width="2" stroke-linecap="round"/><path d="M16 16c-5-1-7-5-6-9M16 13c4-1 6-4 5-8" stroke="#b88a3e" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="6" r="3.2" fill="#e6c878"/><circle cx="22" cy="4.5" r="3.2" fill="#c9a24b"/><circle cx="16" cy="11" r="3.2" fill="#e6c878"/></svg>
+      <div><b>Rootwork</b> <span>· the Hale family</span></div>
+    </div>
+    <nav>
+      <button class="tab active" data-view="tree" onclick="go('tree')">🌳 <span class="lbl">Tree</span></button>
+      <button class="tab" data-view="board" onclick="go('board')">📌 <span class="lbl">Board</span></button>
+      <button class="tab" data-view="dm" onclick="go('dm')"><span class="dot"></span><span class="lbl">Messages</span></button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="who"><span>Signed in as</span><div class="av" style="background:linear-gradient(135deg,#3a6b8a,#5ea3c9);color:#06121a">YO</div></div>
+    <button class="ghost" onclick="leave()">Sign out</button>
+  </header>
+
+  <main>
+    <!-- TREE -->
+    <section class="view active" id="view-tree">
+      <div class="tree-wrap">
+        <div class="canvas" id="canvas">
+          <svg class="lines sway" viewBox="0 0 1500 1000" id="lines"></svg>
+          <!-- nodes injected by JS -->
+        </div>
+      </div>
+      <!-- bio drawer -->
+      <aside id="bio">
+        <div class="bio-hd">
+          <button class="bio-close" onclick="closeBio()">×</button>
+          <div class="bio-av" id="bioAv"></div>
+        </div>
+        <div class="bio-body">
+          <h2 id="bioName"></h2>
+          <div class="bio-dates" id="bioDates"></div>
+          <div class="bio-rel" id="bioRel"></div>
+          <p id="bioText"></p>
+          <button class="upload" onclick="document.getElementById('photoInput').click()">📷 Upload a photo</button>
+          <input type="file" id="photoInput" accept="image/*" hidden onchange="onPhoto(event)" />
+        </div>
+      </aside>
+    </section>
+
+    <!-- BOARD -->
+    <section class="view" id="view-board">
+      <div class="pane"><div class="col">
+        <h2>Family Board</h2>
+        <p class="lead">Shared with everyone in the Hale family.</p>
+        <div class="composer">
+          <div class="av" style="background:linear-gradient(135deg,#3a6b8a,#5ea3c9);color:#06121a">YO</div>
+          <div class="grow">
+            <textarea id="boardInput" placeholder="Share something with the family…"></textarea>
+            <div class="row"><button class="send" onclick="postBoard()">Post</button></div>
+          </div>
+        </div>
+        <div id="boardList"></div>
+      </div></div>
+    </section>
+
+    <!-- MESSAGES -->
+    <section class="view" id="view-dm">
+      <div class="dm">
+        <div class="dm-list">
+          <h3>Family</h3>
+          <div id="dmList"></div>
+        </div>
+        <div class="dm-main">
+          <div class="dm-hd" id="dmHd"></div>
+          <div class="dm-thread" id="dmThread"></div>
+          <div class="dm-compose">
+            <input id="dmInput" placeholder="Message…" onkeydown="if(event.key==='Enter')sendDM()" />
+            <button class="send" onclick="sendDM()">Send</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const COLORS=['#7a5e2a,#c9a24b','#2f6b4a,#5ec27e','#7a3a3a,#c97a7a','#3a4f7a,#7a9ac9','#6b4a7a,#a87ac9','#7a6b2a,#c9b24b','#2a6b6b,#4bc9c9','#7a4a2a,#c98a4b'];
+const people={
+  // ---- Gen 1 ----
+  margaret:{name:"Margaret Hale",x:650,y:110,born:"1931",died:"2016",bio:"The family matriarch. Margaret kept the orchard on Elder Lane for fifty years and wrote a letter to every grandchild on their birthday — a tradition the family still keeps.",rel:["Wife of Thomas","Mother of 3"],photo:null},
+  thomas:{name:"Thomas Hale",x:790,y:110,born:"1929",died:"2011",bio:"A railway engineer who could fix anything with a length of wire. Met Margaret at a village dance in 1949 and proposed three weeks later.",rel:["Husband of Margaret","Father of 3"],photo:null},
+  // ---- Gen 2 ----
+  eleanor:{name:"Eleanor Hale-Ross",x:210,y:370,born:"1958",bio:"Eldest daughter, a schoolteacher for 35 years. Keeps the family recipe book and is the unofficial keeper of every photograph ever taken.",rel:["Daughter of Margaret & Thomas","Wife of David"],photo:null},
+  david:{name:"David Ross",x:350,y:370,born:"1955",bio:"Married in in 1984. A keen gardener and the person everyone calls when something needs building in the back garden.",rel:["Husband of Eleanor","Father of 2"],photo:null},
+  james:{name:"James Hale",x:650,y:370,born:"1962",bio:"The traveller of the family — spent two decades working abroad and brings back a story (and usually a strange souvenir) every visit.",rel:["Son of Margaret & Thomas","Husband of Priya"],photo:null},
+  priya:{name:"Priya Hale",x:790,y:370,born:"1965",bio:"A doctor who met James on a hospital ship. Calm in every crisis, which is a useful trait in this family.",rel:["Wife of James","Mother of 1"],photo:null},
+  robert:{name:"Robert Hale",x:1160,y:370,born:"1966",bio:"Youngest of the three. Runs the family farm now and hosts the chaotic, much-loved summer reunion every July.",rel:["Son of Margaret & Thomas","Father of 2"],photo:null},
+  // ---- Gen 3 ----
+  sophie:{name:"Sophie Ross",x:130,y:640,born:"1988",bio:"A marine biologist living by the coast. Started the family group chat that, against all odds, everyone actually uses.",rel:["Daughter of Eleanor & David","Wife of Marcus"],photo:null},
+  marcus:{name:"Marcus Bell",x:270,y:640,born:"1986",bio:"Met Sophie diving off the same reef. A carpenter who built half the furniture in three family homes.",rel:["Husband of Sophie","Father of 2"],photo:null},
+  liam:{name:"Liam Ross",x:470,y:640,born:"1991",bio:"Musician and part-time chaos. Plays guitar at every family gathering whether asked to or not.",rel:["Son of Eleanor & David"],photo:null},
+  ava:{name:"Ava Hale",x:720,y:640,born:"1995",bio:"Building this very family website to keep everyone connected across three countries.",rel:["Daughter of James & Priya","Mother of 1"],photo:null},
+  noah:{name:"Noah Hale",x:1080,y:640,born:"1992",bio:"Grew up on the farm and never left it. Knows the name of every dog the family has ever owned.",rel:["Son of Robert"],photo:null},
+  grace:{name:"Grace Hale",x:1240,y:640,born:"1996",bio:"An illustrator. Drew the very first sketch of this family tree on the back of a reunion napkin.",rel:["Daughter of Robert"],photo:null},
+  // ---- Gen 4 ----
+  oliver:{name:"Oliver Bell",x:120,y:900,born:"2016",bio:"Loves dinosaurs, the sea, and asking 'but why?' until the adults give up.",rel:["Son of Sophie & Marcus"],photo:null},
+  mia:{name:"Mia Bell",x:280,y:900,born:"2019",bio:"The newest reader in the family. Already insists on her own page in the tree.",rel:["Daughter of Sophie & Marcus"],photo:null},
+  leo:{name:"Leo Hale",x:720,y:900,born:"2021",bio:"The youngest of everyone. Mostly here for the snacks.",rel:["Son of Ava"],photo:null},
+};
+const unions=[["margaret","thomas"],["eleanor","david"],["james","priya"],["sophie","marcus"]];
+const descents=[
+  {from:[720,110],to:["eleanor","james","robert"]},
+  {from:[280,370],to:["sophie","liam"]},
+  {from:[720,370],to:["ava"]},
+  {from:[1160,370],to:["noah","grace"]},
+  {from:[200,640],to:["oliver","mia"]},
+  {from:[720,640],to:["leo"]},
+];
+const NODE_R=46;
+let ci=0; const colorFor={}; Object.keys(people).forEach(k=>colorFor[k]=COLORS[ci++%COLORS.length]);
+const initials=n=>n.split(/[\s-]+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+
+/* ---------------- GATE ---------------- */
+function enter(){document.getElementById('gate').style.display='none';document.getElementById('app').style.display='flex';buildTree();buildBoard();buildDM();}
+function leave(){document.getElementById('app').style.display='none';document.getElementById('gate').style.display='grid';}
+document.getElementById('code').addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
+
+/* ---------------- NAV ---------------- */
+function go(v){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===v));
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.id==='view-'+v));
+}
+
+/* ---------------- TREE ---------------- */
+function buildTree(){
+  const svg=document.getElementById('lines');
+  const W=1500,H=1000;
+  let paths='';
+  // trunk
+  paths+=`<path d="M750 ${H} C 700 850 740 480 720 170" stroke="url(#g)" stroke-width="12" fill="none" stroke-linecap="round" opacity=".3"/>`;
+  // unions
+  unions.forEach(([a,b])=>{
+    const A=people[a],B=people[b];
+    paths+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="url(#g)" stroke-width="4" class="grow-line"/>`;
+  });
+  // descents
+  descents.forEach(d=>{
+    const[sx,sy]=d.from;
+    d.to.forEach(id=>{
+      const c=people[id]; const tx=c.x,ty=c.y-NODE_R-4; const sy2=sy+30;
+      paths+=`<path d="M${sx} ${sy2} C ${sx} ${(sy2+ty)/2}, ${tx} ${(sy2+ty)/2}, ${tx} ${ty}" stroke="url(#g)" stroke-width="4" fill="none" class="grow-line"/>`;
+    });
+  });
+  // decorative leaves
+  const leaves=[[70,220],[1430,240],[90,560],[1410,600],[50,840],[1450,860],[760,55]];
+  let deco=leaves.map((p,i)=>`<path class="leaf" style="animation-delay:${i*0.7}s" d="M${p[0]} ${p[1]} q 10 -14 24 -8 q -6 16 -24 8z" fill="#3f6b4a" opacity=".5"/>`).join('');
+  svg.innerHTML=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6c878"/><stop offset="1" stop-color="#b88a3e"/></linearGradient></defs>${paths}${deco}`;
+  // animate line draw
+  svg.querySelectorAll('.grow-line').forEach((el,i)=>{
+    const len=el.getTotalLength?el.getTotalLength():400;
+    el.style.strokeDasharray=len;el.style.strokeDashoffset=len;
+    el.style.animation=`draw 1s ease forwards ${0.2+i*0.12}s`;
+  });
+  // nodes
+  const canvas=document.getElementById('canvas');
+  canvas.querySelectorAll('.node').forEach(n=>n.remove());
+  let i=0;
+  for(const id in people){
+    const p=people[id];
+    const btn=document.createElement('button');
+    btn.className='node';btn.style.left=(p.x/W*100)+'%';btn.style.top=(p.y/H*100)+'%';
+    btn.style.animationDelay=(0.3+i*0.06)+'s';
+    btn.setAttribute('aria-label',p.name);
+    btn.onclick=()=>openBio(id);
+    btn.innerHTML=`<div class="ring" id="ring-${id}">${nodeInner(id)}</div><div class="name">${p.name.split(' ')[0]}<small>${p.born}${p.died?'–'+p.died:''}</small></div>`;
+    canvas.appendChild(btn);i++;
+  }
+}
+function nodeInner(id){
+  const p=people[id];
+  return p.photo?`<img src="${p.photo}" alt="${p.name}">`:`<div class="ini" style="background:linear-gradient(135deg,${colorFor[id]})">${initials(p.name)}</div>`;
+}
+
+/* ---------------- BIO DRAWER ---------------- */
+let current=null;
+function openBio(id){
+  current=id;const p=people[id];
+  document.getElementById('bioName').textContent=p.name;
+  document.getElementById('bioDates').textContent='b. '+p.born+(p.died?'  ·  d. '+p.died:'');
+  document.getElementById('bioText').textContent=p.bio;
+  document.getElementById('bioRel').innerHTML=p.rel.map(r=>`<span class="chip">${r}</span>`).join('');
+  document.getElementById('bioAv').innerHTML=p.photo?`<img src="${p.photo}">`:`<div class="ini" style="background:linear-gradient(135deg,${colorFor[id]})">${initials(p.name)}</div>`;
+  document.getElementById('bio').classList.add('open');
+}
+function closeBio(){document.getElementById('bio').classList.remove('open');}
+function onPhoto(e){
+  const f=e.target.files[0];if(!f||!current)return;
+  const url=URL.createObjectURL(f);
+  people[current].photo=url;
+  document.getElementById('ring-'+current).innerHTML=`<img src="${url}" alt="">`;
+  document.getElementById('bioAv').innerHTML=`<img src="${url}">`;
+}
+
+/* ---------------- BOARD ---------------- */
+let board=[
+  {id:'eleanor',txt:"Reminder — Sunday lunch at mine, 1pm. Bring nothing but yourselves (Liam, that means no surprise instruments).",t:"2h ago"},
+  {id:'james',txt:"Landed back home! Photos from the trip going up on the tree soon. Wait till you see Uncle Thomas's old workshop, still standing.",t:"5h ago"},
+  {id:'sophie',txt:"Found a box of Gran's letters in the attic. Going to scan them all and add to her page. So many stories in here. 💛",t:"yesterday"},
+];
+function buildBoard(){
+  document.getElementById('boardList').innerHTML=board.map(m=>{
+    const p=people[m.id];
+    return `<div class="post"><div class="av" style="background:linear-gradient(135deg,${colorFor[m.id]})">${initials(p.name)}</div>
+    <div class="body"><div class="meta"><b>${p.name}</b><time>${m.t}</time></div><div class="txt">${esc(m.txt)}</div></div></div>`;
+  }).join('');
+}
+function postBoard(){
+  const t=document.getElementById('boardInput');
+  if(!t.value.trim())return;
+  board.unshift({id:'ava',txt:t.value.trim(),t:'just now'}); // "you"
+  // treat current user as Ava for demo
+  t.value='';buildBoard();
+}
+
+/* ---------------- MESSAGES ---------------- */
+const threads={
+  eleanor:[{me:false,t:"Did you get the photos I sent for Gran's page?"},{me:true,t:"Just saw them — they're perfect. Adding now."}],
+  james:[{me:false,t:"Call this weekend? Want to walk you through the workshop pics."},{me:true,t:"Yes! Saturday morning works."}],
+  sophie:[{me:false,t:"The letters are unreal. You have to read the 1962 one."}],
+  liam:[{me:true,t:"Are you actually bringing the guitar Sunday"},{me:false,t:"…maybe 🎸"}],
+};
+let activeDM='eleanor';
+function buildDM(){
+  document.getElementById('dmList').innerHTML=Object.keys(threads).map(id=>{
+    const p=people[id];const last=threads[id][threads[id].length-1];
+    return `<button class="dm-item ${id===activeDM?'active':''}" onclick="openDM('${id}')">
+      <div class="av" style="width:38px;height:38px;background:linear-gradient(135deg,${colorFor[id]})">${initials(p.name)}</div>
+      <div><b>${p.name.split(' ')[0]} ${p.name.split(' ')[1]||''}</b><small>${esc(last.t)}</small></div></button>`;
+  }).join('');
+  renderThread();
+}
+function openDM(id){activeDM=id;buildDM();}
+function renderThread(){
+  const p=people[activeDM];
+  document.getElementById('dmHd').innerHTML=`<div class="av" style="width:34px;height:34px;background:linear-gradient(135deg,${colorFor[activeDM]})">${initials(p.name)}</div><b>${p.name}</b>`;
+  document.getElementById('dmThread').innerHTML=threads[activeDM].map(m=>`<div class="bub ${m.me?'me':'them'}">${esc(m.t)}</div>`).join('');
+  const th=document.getElementById('dmThread');th.scrollTop=th.scrollHeight;
+}
+function sendDM(){
+  const i=document.getElementById('dmInput');if(!i.value.trim())return;
+  threads[activeDM].push({me:true,t:i.value.trim()});i.value='';buildDM();
+}
+
+/* ---------------- UTIL ---------------- */
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+// keyframes for line draw + injected via style
+const st=document.createElement('style');
+st.textContent='@keyframes draw{to{stroke-dashoffset:0}}@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}.sway{animation:none}}';
+document.head.appendChild(st);
+</script>
+</body>
+</html>
